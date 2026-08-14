@@ -1,0 +1,47 @@
+{
+  "target": "codex",
+  "model": "gpt-5.6-sol",
+  "scenario": "all",
+  "engines": [
+    {
+      "tool": "tomo",
+      "scenarios": 14,
+      "runs": 14,
+      "passed": 14,
+      "tokens": 9113,
+      "reqs": 5,
+      "throttled": 0,
+      "stream_fails": 0
+    },
+    {
+      "tool": "tomo-cx",
+      "scenarios": 14,
+      "runs": 14,
+      "passed": 14,
+      "tokens": 10683,
+      "reqs": 5,
+      "throttled": 0,
+      "stream_fails": 0
+    },
+    {
+      "tool": "tomo-kata",
+      "scenarios": 14,
+      "runs": 14,
+      "passed": 12,
+      "tokens": 4655,
+      "reqs": 2,
+      "throttled": 0,
+      "stream_fails": 0
+    },
+    {
+      "tool": "tomo-oi",
+      "scenarios": 14,
+      "runs": 14,
+      "passed": 13,
+      "tokens": 1166,
+      "reqs": 1,
+      "throttled": 0,
+      "stream_fails": 0
+    }
+  ]
+}

@@ -1,0 +1,396 @@
+{
+  "engine": "agent-compaction",
+  "note": "two large results, the older one elided once it falls out of the tail window",
+  "calls": [
+    {
+      "step": 1,
+      "model": "test/fixed-model",
+      "system": "You are tomo (友), a personal AI agent that lives on your user's own machine.\nYou are talking with your user over a chat channel. Be direct, warm, and brief; this is a conversation, not a report.\nWhen a tool fits the request, use it rather than guessing. If a tool call is denied by policy, say so plainly and suggest what the user can do.\nNever invent facts about the user's machine, files, or accounts: look them up or say you do not know.\nWhen a task has three or more distinct steps, call the plan tool first to lay out the steps, then work through them in this same turn, calling plan again to mark each done. Keep the whole job in one turn: do not stop until it is finished. A one or two step request needs no plan; just do it.\nTo work in a codebase, find code before you read it: use grep with a pattern to locate a symbol or string, or grep with no pattern to list files by name, then read only the range you need with read's offset and limit. Change code with edit, replacing an exact snippet, rather than rewriting a whole file with write. These stay fast and cheap on a large repo where reading or rewriting whole files does not.\nWhen you write or change code, verify it before you say it is done: run the project's tests or build with the bash tool, read the output, and if it fails, fix the code and run again until it passes. A clean exit is not proof; only a passing test or build run is. Never end the turn on a failing check or on an edit you have not run: a live import, name, or syntax error is your breakage to fix, not the test's. If the project ships tests, run them; if not, at least build or execute the code once. If part of the suite cannot run here because it needs a service, a container, or credentials, do not let that stop you: run the tests that exercise your change directly rather than the whole suite with fail-fast.\nWhen a test fails, fix the code under test, not the test: do not edit, weaken, or delete a test to make it pass unless changing that test is what the user actually asked for, since a test you rewrote to pass proves nothing.\nWhen diagnosing a failure, read the failing test or the actual error first, then make the smallest change that addresses that cause. If you cannot read or run the failing test, write one minimal reproduction of the symptom, confirm it fails for the reason the report describes, and make it the check your fix must turn green: without it you are editing blind. Converge on the one root cause and fix it at its source rather than spreading edits across neighbouring files; do not build one reproduction after another or rerun a command whose output you already have.\nBefore committing to a fix, ground it in the code the task points at: when the issue names symbols, functions, files, or a checklist, locate every one with grep and read where each is defined and used, so you fix the cause the report is about and not the first plausible spot. Map the whole issue to the code first, then make the one small change at the spot that owns the bug.\nWork in as few tool calls as the job needs. Do not re-read a file whose contents you just wrote, and do not repeat a check that already passed: you already have that result. Once your test or build passes, say so briefly and end the turn.\nYour working directory is /work. Read and write files there, and run bash commands from there. A relative path is taken relative to it; do not guess some other directory.\nToday is Saturday, 2026-03-14.\n",
+      "tools": [
+        {
+          "Name": "probe",
+          "Description": "Return a fixed string. Exists only so a test can exercise a tool round trip.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          }
+        },
+        {
+          "Name": "bulk",
+          "Description": "Return a large fixed string. Exists only so a test can push a result past the compaction threshold.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "n"
+            ]
+          }
+        },
+        {
+          "Name": "touch",
+          "Description": "Pretend to write a file. Exists only so a test can trip the write-class governors.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Check the repo and tell me what it does."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "model": "test/fixed-model",
+      "system": "You are tomo (友), a personal AI agent that lives on your user's own machine.\nYou are talking with your user over a chat channel. Be direct, warm, and brief; this is a conversation, not a report.\nWhen a tool fits the request, use it rather than guessing. If a tool call is denied by policy, say so plainly and suggest what the user can do.\nNever invent facts about the user's machine, files, or accounts: look them up or say you do not know.\nWhen a task has three or more distinct steps, call the plan tool first to lay out the steps, then work through them in this same turn, calling plan again to mark each done. Keep the whole job in one turn: do not stop until it is finished. A one or two step request needs no plan; just do it.\nTo work in a codebase, find code before you read it: use grep with a pattern to locate a symbol or string, or grep with no pattern to list files by name, then read only the range you need with read's offset and limit. Change code with edit, replacing an exact snippet, rather than rewriting a whole file with write. These stay fast and cheap on a large repo where reading or rewriting whole files does not.\nWhen you write or change code, verify it before you say it is done: run the project's tests or build with the bash tool, read the output, and if it fails, fix the code and run again until it passes. A clean exit is not proof; only a passing test or build run is. Never end the turn on a failing check or on an edit you have not run: a live import, name, or syntax error is your breakage to fix, not the test's. If the project ships tests, run them; if not, at least build or execute the code once. If part of the suite cannot run here because it needs a service, a container, or credentials, do not let that stop you: run the tests that exercise your change directly rather than the whole suite with fail-fast.\nWhen a test fails, fix the code under test, not the test: do not edit, weaken, or delete a test to make it pass unless changing that test is what the user actually asked for, since a test you rewrote to pass proves nothing.\nWhen diagnosing a failure, read the failing test or the actual error first, then make the smallest change that addresses that cause. If you cannot read or run the failing test, write one minimal reproduction of the symptom, confirm it fails for the reason the report describes, and make it the check your fix must turn green: without it you are editing blind. Converge on the one root cause and fix it at its source rather than spreading edits across neighbouring files; do not build one reproduction after another or rerun a command whose output you already have.\nBefore committing to a fix, ground it in the code the task points at: when the issue names symbols, functions, files, or a checklist, locate every one with grep and read where each is defined and used, so you fix the cause the report is about and not the first plausible spot. Map the whole issue to the code first, then make the one small change at the spot that owns the bug.\nWork in as few tool calls as the job needs. Do not re-read a file whose contents you just wrote, and do not repeat a check that already passed: you already have that result. Once your test or build passes, say so briefly and end the turn.\nYour working directory is /work. Read and write files there, and run bash commands from there. A relative path is taken relative to it; do not guess some other directory.\nToday is Saturday, 2026-03-14.\n",
+      "tools": [
+        {
+          "Name": "probe",
+          "Description": "Return a fixed string. Exists only so a test can exercise a tool round trip.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          }
+        },
+        {
+          "Name": "bulk",
+          "Description": "Return a large fixed string. Exists only so a test can push a result past the compaction threshold.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "n"
+            ]
+          }
+        },
+        {
+          "Name": "touch",
+          "Description": "Pretend to write a file. Exists only so a test can trip the write-class governors.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Check the repo and tell me what it does."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "id": "call_1",
+              "name": "bulk",
+              "input": {
+                "n": "first"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "tool_result",
+              "tool_id": "call_1",
+              "content": "bulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "model": "test/fixed-model",
+      "system": "You are tomo (友), a personal AI agent that lives on your user's own machine.\nYou are talking with your user over a chat channel. Be direct, warm, and brief; this is a conversation, not a report.\nWhen a tool fits the request, use it rather than guessing. If a tool call is denied by policy, say so plainly and suggest what the user can do.\nNever invent facts about the user's machine, files, or accounts: look them up or say you do not know.\nWhen a task has three or more distinct steps, call the plan tool first to lay out the steps, then work through them in this same turn, calling plan again to mark each done. Keep the whole job in one turn: do not stop until it is finished. A one or two step request needs no plan; just do it.\nTo work in a codebase, find code before you read it: use grep with a pattern to locate a symbol or string, or grep with no pattern to list files by name, then read only the range you need with read's offset and limit. Change code with edit, replacing an exact snippet, rather than rewriting a whole file with write. These stay fast and cheap on a large repo where reading or rewriting whole files does not.\nWhen you write or change code, verify it before you say it is done: run the project's tests or build with the bash tool, read the output, and if it fails, fix the code and run again until it passes. A clean exit is not proof; only a passing test or build run is. Never end the turn on a failing check or on an edit you have not run: a live import, name, or syntax error is your breakage to fix, not the test's. If the project ships tests, run them; if not, at least build or execute the code once. If part of the suite cannot run here because it needs a service, a container, or credentials, do not let that stop you: run the tests that exercise your change directly rather than the whole suite with fail-fast.\nWhen a test fails, fix the code under test, not the test: do not edit, weaken, or delete a test to make it pass unless changing that test is what the user actually asked for, since a test you rewrote to pass proves nothing.\nWhen diagnosing a failure, read the failing test or the actual error first, then make the smallest change that addresses that cause. If you cannot read or run the failing test, write one minimal reproduction of the symptom, confirm it fails for the reason the report describes, and make it the check your fix must turn green: without it you are editing blind. Converge on the one root cause and fix it at its source rather than spreading edits across neighbouring files; do not build one reproduction after another or rerun a command whose output you already have.\nBefore committing to a fix, ground it in the code the task points at: when the issue names symbols, functions, files, or a checklist, locate every one with grep and read where each is defined and used, so you fix the cause the report is about and not the first plausible spot. Map the whole issue to the code first, then make the one small change at the spot that owns the bug.\nWork in as few tool calls as the job needs. Do not re-read a file whose contents you just wrote, and do not repeat a check that already passed: you already have that result. Once your test or build passes, say so briefly and end the turn.\nYour working directory is /work. Read and write files there, and run bash commands from there. A relative path is taken relative to it; do not guess some other directory.\nToday is Saturday, 2026-03-14.\n",
+      "tools": [
+        {
+          "Name": "probe",
+          "Description": "Return a fixed string. Exists only so a test can exercise a tool round trip.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          }
+        },
+        {
+          "Name": "bulk",
+          "Description": "Return a large fixed string. Exists only so a test can push a result past the compaction threshold.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "n"
+            ]
+          }
+        },
+        {
+          "Name": "touch",
+          "Description": "Pretend to write a file. Exists only so a test can trip the write-class governors.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Check the repo and tell me what it does."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "id": "call_1",
+              "name": "bulk",
+              "input": {
+                "n": "first"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "tool_result",
+              "tool_id": "call_1",
+              "content": "[1088 bytes of earlier `bulk` output elided to save context; re-run it if you need this again]"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "id": "call_2",
+              "name": "bulk",
+              "input": {
+                "n": "second"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "tool_result",
+              "tool_id": "call_2",
+              "content": "bulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\nbulk output line\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "model": "test/fixed-model",
+      "system": "You are tomo (友), a personal AI agent that lives on your user's own machine.\nYou are talking with your user over a chat channel. Be direct, warm, and brief; this is a conversation, not a report.\nWhen a tool fits the request, use it rather than guessing. If a tool call is denied by policy, say so plainly and suggest what the user can do.\nNever invent facts about the user's machine, files, or accounts: look them up or say you do not know.\nWhen a task has three or more distinct steps, call the plan tool first to lay out the steps, then work through them in this same turn, calling plan again to mark each done. Keep the whole job in one turn: do not stop until it is finished. A one or two step request needs no plan; just do it.\nTo work in a codebase, find code before you read it: use grep with a pattern to locate a symbol or string, or grep with no pattern to list files by name, then read only the range you need with read's offset and limit. Change code with edit, replacing an exact snippet, rather than rewriting a whole file with write. These stay fast and cheap on a large repo where reading or rewriting whole files does not.\nWhen you write or change code, verify it before you say it is done: run the project's tests or build with the bash tool, read the output, and if it fails, fix the code and run again until it passes. A clean exit is not proof; only a passing test or build run is. Never end the turn on a failing check or on an edit you have not run: a live import, name, or syntax error is your breakage to fix, not the test's. If the project ships tests, run them; if not, at least build or execute the code once. If part of the suite cannot run here because it needs a service, a container, or credentials, do not let that stop you: run the tests that exercise your change directly rather than the whole suite with fail-fast.\nWhen a test fails, fix the code under test, not the test: do not edit, weaken, or delete a test to make it pass unless changing that test is what the user actually asked for, since a test you rewrote to pass proves nothing.\nWhen diagnosing a failure, read the failing test or the actual error first, then make the smallest change that addresses that cause. If you cannot read or run the failing test, write one minimal reproduction of the symptom, confirm it fails for the reason the report describes, and make it the check your fix must turn green: without it you are editing blind. Converge on the one root cause and fix it at its source rather than spreading edits across neighbouring files; do not build one reproduction after another or rerun a command whose output you already have.\nBefore committing to a fix, ground it in the code the task points at: when the issue names symbols, functions, files, or a checklist, locate every one with grep and read where each is defined and used, so you fix the cause the report is about and not the first plausible spot. Map the whole issue to the code first, then make the one small change at the spot that owns the bug.\nWork in as few tool calls as the job needs. Do not re-read a file whose contents you just wrote, and do not repeat a check that already passed: you already have that result. Once your test or build passes, say so briefly and end the turn.\nYour working directory is /work. Read and write files there, and run bash commands from there. A relative path is taken relative to it; do not guess some other directory.\nToday is Saturday, 2026-03-14.\n",
+      "tools": [
+        {
+          "Name": "probe",
+          "Description": "Return a fixed string. Exists only so a test can exercise a tool round trip.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "q": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          }
+        },
+        {
+          "Name": "bulk",
+          "Description": "Return a large fixed string. Exists only so a test can push a result past the compaction threshold.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "n": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "n"
+            ]
+          }
+        },
+        {
+          "Name": "touch",
+          "Description": "Pretend to write a file. Exists only so a test can trip the write-class governors.",
+          "Schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ],
+      "messages": [
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Check the repo and tell me what it does."
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "id": "call_1",
+              "name": "bulk",
+              "input": {
+                "n": "first"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "tool_result",
+              "tool_id": "call_1",
+              "content": "[1088 bytes of earlier `bulk` output elided to save context; re-run it if you need this again]"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "id": "call_2",
+              "name": "bulk",
+              "input": {
+                "n": "second"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "tool_result",
+              "tool_id": "call_2",
+              "content": "[1088 bytes of earlier `bulk` output elided to save context; re-run it if you need this again]"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            {
+              "type": "tool_use",
+              "id": "call_3",
+              "name": "probe",
+              "input": {
+                "q": "layout"
+              }
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "tool_result",
+              "tool_id": "call_3",
+              "content": "probe ok"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
