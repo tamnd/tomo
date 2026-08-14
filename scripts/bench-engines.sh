@@ -23,6 +23,13 @@
 #   scripts/bench-engines.sh --record                 run, then rewrite the baseline
 #   scripts/bench-engines.sh --engines tomo,tomo-cx
 #   scripts/bench-engines.sh --report-only            re-read the last runs, no sweep
+#   scripts/bench-engines.sh --harness                run the same presets on pkg/harness
+#
+# --harness is the A/B for the harness rewrite. It sets TOMO_HARNESS=1 in the
+# injected images, so every engine runs its preset on the one turn loop in
+# pkg/harness instead of its own package, with the same binary, the same
+# scenarios and the same model. The unit goldens already prove the two put
+# identical bytes on the wire; this proves they finish the same work.
 #
 # Flags:
 #   --target zen|codex   which model to run against (default zen)
@@ -33,6 +40,7 @@
 #   --report-only        skip the sweep and read what is already on disk
 #   --publish            let tomo-labs mirror the runs to its public dataset
 #   --force              record or compare even when the upstream throttled runs
+#   --harness            run the presets on pkg/harness, compared to the same baseline
 #
 # Environment:
 #   TOMO_LABS          path to the tomo-labs checkout (default ../tomo-labs)
@@ -56,6 +64,7 @@ record=0
 report_only=0
 publish=0
 force=0
+harness=0
 
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -63,6 +72,7 @@ while [ $# -gt 0 ]; do
 	--report-only) report_only=1 ;;
 	--publish) publish=1 ;;
 	--force) force=1 ;;
+	--harness) harness=1 ;;
 	--target)
 		target="$2"
 		shift
@@ -139,6 +149,11 @@ export LAB_MODEL="$model"
 
 IFS=',' read -r -a engine_list <<<"$engines"
 
+# arm names which loop the sweep ran, so a report scrolled back to later is not
+# ambiguous about what produced it.
+arm=""
+[ "$harness" -eq 1 ] && arm="harness"
+
 # stage puts a binary built from this working tree into a tool image instead of
 # the published module the image normally installs. Without it the sweep would
 # measure whatever commit the Dockerfile pins, which is the one thing a
@@ -180,8 +195,11 @@ FROM tomolab-base
 COPY tomo-local /usr/local/bin/tomo
 COPY adapter.sh /usr/local/bin/adapter
 RUN chmod +x /usr/local/bin/tomo /usr/local/bin/adapter
-ENTRYPOINT ["/usr/local/bin/adapter"]
 EOF
+	# The harness arm differs from the engine arm by this one line, which is the
+	# point: same binary, same adapter, same scenarios, one loop apart.
+	[ "$harness" -eq 1 ] && echo 'ENV TOMO_HARNESS=1' >>"$dir/Dockerfile"
+	echo 'ENTRYPOINT ["/usr/local/bin/adapter"]' >>"$dir/Dockerfile"
 }
 
 # start_bridge brings up the codex bridge and waits for it to answer. The bridge
@@ -240,7 +258,7 @@ if [ "$report_only" -eq 0 ]; then
 	done
 
 	for tool in "${engine_list[@]}"; do
-		echo "[bench] running $tool on $model, ${scenario:-every scenario}"
+		echo "[bench] running $tool on $model${arm:+ ($arm)}, ${scenario:-every scenario}"
 		(cd "$labs" && go run ./cmd/lab run "$tool" ${scenario:+"$scenario"})
 	done
 fi
@@ -286,6 +304,13 @@ if [ "$throttled_total" -gt 0 ] && [ "$force" -eq 0 ]; then
 fi
 
 if [ "$record" -eq 1 ]; then
+	# The baseline is what the engines scored. Recording a harness sweep over it
+	# would move the bar to whatever the replacement happens to do, which is the
+	# one thing a baseline must not do.
+	[ "$harness" -eq 1 ] && {
+		echo "bench-engines: --harness cannot record the baseline, it is the arm being measured against it" >&2
+		exit 2
+	}
 	mkdir -p "$(dirname "$baseline")"
 	jq --arg target "$target" --arg model "$model" --arg scenario "${scenario:-all}" \
 		'{target: $target, model: $model, scenario: $scenario, engines: .}' <<<"$current" >"$baseline"
@@ -320,4 +345,4 @@ jq -e -n --slurpfile base "$baseline" --argjson now "$current" --argjson slack "
 	exit 1
 }
 
-echo "[bench] no regression against ${baseline#"$repo"/}"
+echo "[bench] no regression against ${baseline#"$repo"/}${arm:+ ($arm)}"
