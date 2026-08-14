@@ -212,6 +212,12 @@ func compactFromEnv() compactSettings {
 // run, the MCP server) stays on buildAgent and the concrete *agent.Agent it
 // returns.
 func buildLoop(cfg *config.Config, b agentBuild, guard agent.Gate, extra ...tool.Tool) (engine, string, error) {
+	// TOMO_HARNESS=1 runs the same preset on the one harness loop instead, so the
+	// two can be benchmarked against each other before anything is deleted. See
+	// harness.go.
+	if harnessSelected() {
+		return buildHarnessLoop(cfg, b, guard, extra...)
+	}
 	if b.engine == "oi" {
 		parts, err := resolveParts(cfg, b, extra...)
 		if err != nil {
