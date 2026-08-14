@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"flag"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -207,6 +208,14 @@ func TestGoldenPayload(t *testing.T) {
 		run(t, "cx-compaction", "two large results, the older one elided once it falls out of the tail window", e, rec, user)
 	})
 
+	// mini is the one engine whose payload depends on the host: it puts the
+	// machine's uname in the task message and adds a macOS section to it when it
+	// is running on a Mac. The uname comes back through the sandbox and the stub
+	// answers it the same way everywhere, but the macOS section is read straight
+	// off runtime.GOOS with no seam to pin it, so this fixture is per platform.
+	// Each one is checked on the platform it was recorded on, which is the honest
+	// version of a fixture that cannot be made host independent without changing
+	// the engine.
 	t.Run("mini", func(t *testing.T) {
 		e := &mini.Engine{
 			Model:     goldenModel,
@@ -219,7 +228,7 @@ func TestGoldenPayload(t *testing.T) {
 			enginetest.CodeBlock("Done.", "bash", "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT"),
 		}}
 		e.Provider = rec
-		run(t, "mini", "one command, then the submit marker", e, rec, user)
+		run(t, "mini-"+runtime.GOOS, "one command, then the submit marker", e, rec, user)
 	})
 }
 

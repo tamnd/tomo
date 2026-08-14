@@ -1,0 +1,58 @@
+{
+  "engine": "mini-linux",
+  "note": "one command, then the submit marker",
+  "calls": [
+    {
+      "step": 1,
+      "model": "test/fixed-model",
+      "system": "You are a helpful assistant that can interact with a computer.\n\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with \u0026\u0026 or ||).\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in \u003cformat_example\u003e.\n\n\u003cformat_example\u003e\nYour reasoning and analysis here. Explain why you want to perform the action.\n\n```bash\nyour_command_here\n```\n\u003c/format_example\u003e\n\nFailure to follow these rules will cause your response to be rejected.\n",
+      "tools": null,
+      "messages": [
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Please solve this task: Check the repo and tell me what it does.\n\nYou can execute bash commands and edit files to implement the necessary changes.\n\n## Recommended Workflow\n\nThis workflow should be done step-by-step so that you can iterate on your changes and any possible problems.\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n6. Submit your changes and finish your work by issuing the following command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`.\n   Do not combine it with any other command. \u003cimportant\u003eAfter this command, you cannot continue working on this task.\u003c/important\u003e\n\n## Important Rules\n\n1. Every response must contain exactly one action\n2. The action must be enclosed in triple backticks\n3. Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n   However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir \u0026\u0026 ...` or write/load environment variables from files\n\nYour working directory is /work. Every command starts there.\n\n\u003csystem_information\u003e\nstub output\n\u003c/system_information\u003e\n\n## Formatting your response\n\nHere is an example of a correct response:\n\n\u003cexample_response\u003e\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```bash\nls -la\n```\n\u003c/example_response\u003e\n\n## Useful command examples\n\n### Create a new file:\n\n```bash\ncat \u003c\u003c'EOF' \u003e newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n\n```bash\nanything\n```\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "model": "test/fixed-model",
+      "system": "You are a helpful assistant that can interact with a computer.\n\nYour response must contain exactly ONE bash code block with ONE command (or commands connected with \u0026\u0026 or ||).\nInclude a THOUGHT section before your command where you explain your reasoning process.\nFormat your response as shown in \u003cformat_example\u003e.\n\n\u003cformat_example\u003e\nYour reasoning and analysis here. Explain why you want to perform the action.\n\n```bash\nyour_command_here\n```\n\u003c/format_example\u003e\n\nFailure to follow these rules will cause your response to be rejected.\n",
+      "tools": null,
+      "messages": [
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Please solve this task: Check the repo and tell me what it does.\n\nYou can execute bash commands and edit files to implement the necessary changes.\n\n## Recommended Workflow\n\nThis workflow should be done step-by-step so that you can iterate on your changes and any possible problems.\n\n1. Analyze the codebase by finding and reading relevant files\n2. Create a script to reproduce the issue\n3. Edit the source code to resolve the issue\n4. Verify your fix works by running your script again\n5. Test edge cases to ensure your fix is robust\n6. Submit your changes and finish your work by issuing the following command: `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT`.\n   Do not combine it with any other command. \u003cimportant\u003eAfter this command, you cannot continue working on this task.\u003c/important\u003e\n\n## Important Rules\n\n1. Every response must contain exactly one action\n2. The action must be enclosed in triple backticks\n3. Directory or environment variable changes are not persistent. Every action is executed in a new subshell.\n   However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir \u0026\u0026 ...` or write/load environment variables from files\n\nYour working directory is /work. Every command starts there.\n\n\u003csystem_information\u003e\nstub output\n\u003c/system_information\u003e\n\n## Formatting your response\n\nHere is an example of a correct response:\n\n\u003cexample_response\u003e\nTHOUGHT: I need to understand the structure of the repository first. Let me check what files are in the current directory to get a better understanding of the codebase.\n\n```bash\nls -la\n```\n\u003c/example_response\u003e\n\n## Useful command examples\n\n### Create a new file:\n\n```bash\ncat \u003c\u003c'EOF' \u003e newfile.py\nimport numpy as np\nhello = \"world\"\nprint(hello)\nEOF\n```\n\n### Edit files with sed:\n\n```bash\n# Replace all occurrences\nsed -i 's/old_string/new_string/g' filename.py\n\n# Replace only first occurrence\nsed -i 's/old_string/new_string/' filename.py\n\n# Replace first occurrence on line 1\nsed -i '1s/old_string/new_string/' filename.py\n\n# Replace all occurrences in lines 1-10\nsed -i '1,10s/old_string/new_string/g' filename.py\n```\n\n### View file content:\n\n```bash\n# View specific lines with numbers\nnl -ba filename.py | sed -n '10,20p'\n```\n\n### Any other command you want to run\n\n```bash\nanything\n```\n"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Let me look.\n\n```bash\nls -1\n```\n"
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "blocks": [
+            {
+              "type": "text",
+              "text": "\u003creturncode\u003e0\u003c/returncode\u003e\n\u003coutput\u003e\nstub output\n\u003c/output\u003e"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
