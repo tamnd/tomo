@@ -35,7 +35,7 @@ func TestFramingRoundTrip(t *testing.T) {
 
 	go func() {
 		frame(t, pw, msg)
-		pw.Close()
+		_ = pw.Close()
 	}()
 
 	r := bufio.NewReader(pr)
@@ -162,7 +162,7 @@ func main() {
 	if err != nil {
 		t.Fatalf("Start: %v", err)
 	}
-	defer c.Close()
+	defer func() { _ = c.Close() }()
 
 	uri := PathToURI(srcPath)
 	if err := c.DidOpen(uri, "go", src); err != nil {

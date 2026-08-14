@@ -200,7 +200,10 @@ func resolveSymbols(root string, symbols []string) []symbolDef {
 	refs := map[string][]string{}
 	files := 0
 
-	filepath.WalkDir(root, func(path string, entry os.DirEntry, walkErr error) error {
+	// The walk itself never fails: unreadable entries are skipped inside the
+	// callback, so the only error it could return is one this code chose not to
+	// raise.
+	_ = filepath.WalkDir(root, func(path string, entry os.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return nil // skip unreadable entries, never abort the whole pack
 		}

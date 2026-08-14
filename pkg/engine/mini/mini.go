@@ -185,7 +185,7 @@ func parseActions(reply string) []string {
 
 // instance renders the first user message: the task wrapped in mini's
 // workflow-and-formatting brief, with the machine named so the model picks the
-// right flag dialect (the sed -i '' trap on macOS).
+// right flag dialect (the sed -i ” trap on macOS).
 func (e *Engine) instance(ctx context.Context, task string) string {
 	uname := strings.TrimSpace(e.run(ctx, "uname -srm").output)
 	if uname == "" {

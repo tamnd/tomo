@@ -71,12 +71,12 @@ func TestSliceDefinitionPythonCapturesFullBody(t *testing.T) {
 
 func TestSliceDefinitionBraceMatches(t *testing.T) {
 	src := []string{
-		"func Foo() {",   // 0 start
-		"    if x {",     // 1
-		"        bar()",  // 2
-		"    }",          // 3
-		"}",              // 4 close
-		"func Baz() {}",  // 5 next
+		"func Foo() {",  // 0 start
+		"    if x {",    // 1
+		"        bar()", // 2
+		"    }",         // 3
+		"}",             // 4 close
+		"func Baz() {}", // 5 next
 	}
 	body := sliceDefinition(src, 0, "brace")
 	if !strings.Contains(body, "bar()") {

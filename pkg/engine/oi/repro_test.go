@@ -105,9 +105,9 @@ func TestReproGateAllowsRedThenGreen(t *testing.T) {
 func TestReproGateNudgesGreenFromStart(t *testing.T) {
 	sp := &scriptProvider{responses: []*provider.Response{
 		reply("```sh\nwrite-fix\npython -m pytest t_repro.py\n```"), // fix first, only ever green
-		reply("Looks fixed."),                                       // tries to finish -> gate fires
-		reply("Still fixed."),                                       // fires again, bounded
-		reply("Done."),                                              // limit reached -> allowed
+		reply("Looks fixed."), // tries to finish -> gate fires
+		reply("Still fixed."), // fires again, bounded
+		reply("Done."),        // limit reached -> allowed
 	}}
 	box := &reproBox{}
 	e := &Engine{Provider: sp, Model: "test", Box: box, Repro: true}
@@ -144,8 +144,8 @@ func TestReproGateOffLeavesGreenFromStart(t *testing.T) {
 func TestReproGateBoundedByLimit(t *testing.T) {
 	sp := &scriptProvider{responses: []*provider.Response{
 		reply("```sh\nwrite-fix\npython -m pytest t_repro.py\n```"), // green from start
-		reply("Done one."),  // nudge 1
-		reply("Done two."),  // nudge 2
+		reply("Done one."),   // nudge 1
+		reply("Done two."),   // nudge 2
 		reply("Done three."), // limit reached -> allowed
 	}}
 	box := &reproBox{}

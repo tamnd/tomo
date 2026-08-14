@@ -91,9 +91,9 @@ func TestPackResolvesDecidingBranch(t *testing.T) {
 		t.Fatal("context pack was empty for a task that names load_settings")
 	}
 	for _, want := range []string{
-		"load_settings",              // the named symbol resolved
-		"if is_module_path(source):", // the module-path branch is present
-		"return store",               // the early return the fix must move past
+		"load_settings",                           // the named symbol resolved
+		"if is_module_path(source):",              // the module-path branch is present
+		"return store",                            // the early return the fix must move past
 		"companion = f\"{env.lower()}_{source}\"", // the file-branch companion the module branch lacks
 	} {
 		if !strings.Contains(pack, want) {

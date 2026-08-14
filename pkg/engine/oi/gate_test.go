@@ -51,8 +51,8 @@ func execNudgeCount(msgs []provider.Message) int {
 func TestExecGateNudgesNonExecutingFinish(t *testing.T) {
 	sp := &scriptProvider{responses: []*provider.Response{
 		reply("```sh\nwrite mod.py\npython3 -m py_compile mod.py\n```"), // edits, weak check
-		reply("The fix looks good."),                            // tries to finish on a weak check -> gate fires
-		reply("```sh\npython -m pytest tests/test_mod.py\n```"),  // executing check, green
+		reply("The fix looks good."),                                    // tries to finish on a weak check -> gate fires
+		reply("```sh\npython -m pytest tests/test_mod.py\n```"),         // executing check, green
 		reply("Done."), // ends after a green executing check -> allowed
 	}}
 	box := &gitBox{}
@@ -112,7 +112,7 @@ func TestExecGateAllowsExecutingGreenFinish(t *testing.T) {
 func TestExecGateBoundedByLimit(t *testing.T) {
 	sp := &scriptProvider{responses: []*provider.Response{
 		reply("```sh\nwrite mod.py\npython3 -m py_compile mod.py\n```"),
-		reply("Still done."), // weak-check finish -> nudge 1
+		reply("Still done."),  // weak-check finish -> nudge 1
 		reply("Really done."), // weak-check finish -> nudge 2
 		reply("Done done."),   // limit reached -> allowed to end
 	}}

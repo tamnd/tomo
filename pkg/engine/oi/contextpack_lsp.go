@@ -47,7 +47,7 @@ func resolveSymbolsLSP(root string, symbols []string, argv []string) []symbolDef
 	if err != nil {
 		return nil
 	}
-	defer client.Close()
+	defer func() { _ = client.Close() }()
 
 	// Prefilter with the same regexes as the regex resolver: only files that
 	// textually define a wanted symbol are opened, so the server is not asked to
@@ -64,7 +64,7 @@ func resolveSymbolsLSP(root string, symbols []string, argv []string) []symbolDef
 	var primaries []lspPrimary
 	opened := map[string]bool{}
 	files := 0
-	filepath.WalkDir(root, func(path string, entry os.DirEntry, walkErr error) error {
+	_ = filepath.WalkDir(root, func(path string, entry os.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return nil
 		}
