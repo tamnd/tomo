@@ -89,11 +89,11 @@ func Start(ctx context.Context, argv []string, rootDir string) (*Client, error) 
 		},
 	}
 	if _, err := c.call("initialize", initParams); err != nil {
-		c.Close()
+		_ = c.Close()
 		return nil, fmt.Errorf("lsp: initialize: %w", err)
 	}
 	if err := c.notify("initialized", map[string]interface{}{}); err != nil {
-		c.Close()
+		_ = c.Close()
 		return nil, fmt.Errorf("lsp: initialized: %w", err)
 	}
 	return c, nil

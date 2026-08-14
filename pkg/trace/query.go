@@ -1,8 +1,8 @@
 package trace
 
 import (
-	"path/filepath"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"time"
@@ -94,7 +94,7 @@ func scanAll(dir string, filter Filter) ([]Run, error) {
 			continue
 		}
 		header, calls, err := scanRun(file)
-		file.Close()
+		_ = file.Close()
 		if err != nil {
 			continue
 		}

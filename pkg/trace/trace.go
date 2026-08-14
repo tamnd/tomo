@@ -198,7 +198,7 @@ func readRun(dir, runID string) (runHeader, []callRecord, error) {
 		}
 		return runHeader{}, nil, err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	return scanRun(file)
 }
 

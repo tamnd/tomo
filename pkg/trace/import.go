@@ -64,7 +64,7 @@ func ImportHistoricalRun(ctx context.Context, dir string, run ImportRun) (Import
 	if err != nil {
 		return result, fmt.Errorf("trace import: open run log: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 	tracer := &tracedProvider{
 		opts:  Options{Dir: dir, Provider: run.Provider, Pricing: run.Pricing},
 		runID: run.ID, started: run.StartedAt.UTC(), file: file, wroteHeader: len(present) > 0,
